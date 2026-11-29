@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import { useAppDispatch } from '../../hooks'
+import { useEffect, useState, type FormEvent } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../hooks'
 import { logout } from '../../../features/auth/authSlice'
 import { removeAuthUser } from '../../../features/auth/services/authStorage'
 import ThemeToggle from '../../../components/ui/theme/ThemeToggle'
@@ -29,11 +29,46 @@ const navigationGroups = [
 
 function PanelLayout() {
     const dispatch = useAppDispatch()
+    const navigate = useNavigate()
+    const location = useLocation()
+    const { user } = useAppSelector((state) => state.auth)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+    const [openMenu, setOpenMenu] = useState<'notifications' | 'profile' | null>(null)
+    const [searchQuery, setSearchQuery] = useState('')
+
+    const pageTitles: Record<string, string> = {
+        '/panel': 'Dashboard',
+        '/panel/products': 'Products',
+        '/panel/categories': 'Categories',
+        '/panel/orders': 'Orders',
+        '/panel/comments': 'Comments',
+        '/panel/users': 'Users',
+        '/panel/reports': 'Reports',
+        '/panel/settings': 'Settings',
+    }
+    const currentTitle = pageTitles[location.pathname] ?? 'Panel'
+    const adminName = user?.name?.trim() || 'Admin'
+    const adminInitial = adminName.charAt(0).toUpperCase()
+
+    useEffect(() => {
+        const closeMenus = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setOpenMenu(null)
+        }
+
+        window.addEventListener('keydown', closeMenus)
+        return () => window.removeEventListener('keydown', closeMenus)
+    }, [])
 
     const handleLogout = () => {
         removeAuthUser()
         dispatch(logout())
+        navigate('/login', { replace: true })
+    }
+
+    const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        const query = searchQuery.trim()
+        if (query) navigate(`/panel/products?search=${encodeURIComponent(query)}`)
     }
 
     return (
@@ -82,8 +117,9 @@ function PanelLayout() {
                         </div>
                     ))}
                 </nav>
-
+                <div className="mt-3">
                 <ThemeToggle />
+                </div>
 
                 <button
                     type="button"
@@ -95,9 +131,130 @@ function PanelLayout() {
                 </button>
             </aside>
 
-            <main className="panel-content">
-                <Outlet />
-            </main>
+            <div className="panel-main">
+                <header className="panel-topbar">
+                    <div className="panel-page-heading">
+                        <span>Shop Admin</span>
+                        <h1>{currentTitle}</h1>
+                    </div>
+
+                    <form className="panel-search" role="search" onSubmit={handleSearch}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M10.5 3a7.5 7.5 0 1 0 4.68 13.38l4.22 4.22 1.42-1.42-4.22-4.22A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z" />
+                        </svg>
+                        <input
+                            type="search"
+                            value={searchQuery}
+                            onChange={(event) => setSearchQuery(event.target.value)}
+                            placeholder="Search panel..."
+                            aria-label="Search panel"
+                        />
+                    </form>
+
+                    <div className="panel-topbar-actions">
+                        <button
+                            type="button"
+                            className="panel-home-button"
+                            onClick={() => navigate('/')}
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3 2.5 11.1l1.35 1.58L5 11.69V20h5v-5h4v5h5v-8.31l1.15.99 1.35-1.58L12 3Zm5 15h-1v-5H8v5H7v-7.05l5-4.29 5 4.29V18Z" />
+                            </svg>
+                            <span>Home</span>
+                        </button>
+
+                        <div className="panel-dropdown">
+                            <button
+                                type="button"
+                                className="panel-topbar-button"
+                                aria-label="Notifications"
+                                aria-expanded={openMenu === 'notifications'}
+                                onClick={() => setOpenMenu((menu) =>
+                                    menu === 'notifications' ? null : 'notifications'
+                                )}
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M18 16v-5a6 6 0 0 0-4.5-5.81V4a1.5 1.5 0 0 0-3 0v1.19A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2Zm-8 5h4a2 2 0 0 1-4 0Z" />
+                                </svg>
+                                <span className="panel-notification-badge">3</span>
+                            </button>
+
+                            {openMenu === 'notifications' && (
+                                <div className="panel-dropdown-menu panel-notifications">
+                                    <div className="panel-dropdown-title">
+                                        <strong>Notifications</strong>
+                                        <span>3 new</span>
+                                    </div>
+                                    <button type="button" className="panel-notification-item">
+                                        <span className="panel-notification-dot" />
+                                        <span>
+                                            <strong>New order received</strong>
+                                            <small>Order #1024 - 5 minutes ago</small>
+                                        </span>
+                                    </button>
+                                    <button type="button" className="panel-notification-item">
+                                        <span className="panel-notification-dot" />
+                                        <span>
+                                            <strong>Low stock alert</strong>
+                                            <small>2 products need attention</small>
+                                        </span>
+                                    </button>
+                                    <button type="button" className="panel-notification-item">
+                                        <span className="panel-notification-dot" />
+                                        <span>
+                                            <strong>New admin comment</strong>
+                                            <small>Review the latest feedback</small>
+                                        </span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="panel-dropdown">
+                            <button
+                                type="button"
+                                className="panel-profile-button"
+                                aria-label="Open admin menu"
+                                aria-expanded={openMenu === 'profile'}
+                                onClick={() => setOpenMenu((menu) =>
+                                    menu === 'profile' ? null : 'profile'
+                                )}
+                            >
+                                {user?.image?.trim() ? (
+                                    <img src={user.image.trim()} alt={adminName} />
+                                ) : (
+                                    <span className="panel-profile-avatar">{adminInitial}</span>
+                                )}
+                                <span className="panel-profile-copy">
+                                    <strong>{adminName}</strong>
+                                    <small>Administrator</small>
+                                </span>
+                                <svg className="panel-profile-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path d="m5 7.5 5 5 5-5" />
+                                </svg>
+                            </button>
+
+                            {openMenu === 'profile' && (
+                                <div className="panel-dropdown-menu panel-profile-menu">
+                                    <button type="button" onClick={() => navigate('/profile')}>
+                                        <span>Profile</span>
+                                    </button>
+                                    <button type="button" onClick={() => navigate('/panel/settings')}>
+                                        <span>Settings</span>
+                                    </button>
+                                    <button type="button" className="panel-profile-logout" onClick={handleLogout}>
+                                        <span>Log out</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </header>
+
+                <main className="panel-content">
+                    <Outlet />
+                </main>
+            </div>
         </div>
     )
 }
