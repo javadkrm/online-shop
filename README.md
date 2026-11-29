@@ -1,41 +1,107 @@
-# Shop Management
+# Online Shop 🛒
 
-The application is organized by feature. Feature-specific state, components,
-hooks, services, types, and data live together under `src/features/<feature>`.
-Application-wide setup (such as the Redux store) lives under `src/app`, while
-`src/components` and `src/hooks` are reserved for reusable, domain-independent
-UI and hooks.
+A modern e-commerce web application built with React, TypeScript, and Redux Toolkit.
 
-Current features include `auth`, `cart`, `products`, and `users`. Cart state,
-its persistence middleware, and its UI are owned by `src/features/cart`.
+## 🌐 Live Demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+[Visit Online Shop](https://javadkrm.github.io/online-shop/)
 
-Currently, two official plugins are available:
+## 📌 About The Project
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Online Shop is a responsive e-commerce application designed to provide users with a smooth online shopping experience.
 
-## React Compiler
+The project includes product browsing, category filtering, shopping cart management, user authentication, and an admin dashboard for managing store-related data.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🚀 Features
 
-## Expanding the Oxlint configuration
+### Store
+- Browse and view products.
+- Filter products by category.
+- View detailed product information.
+- Manage shopping cart items.
+- Update product quantities and remove items.
+- Responsive user interface.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+### Authentication & User Management
+- User login and registration.
+- Protected routes.
+- Role-based access control.
+- User profile management.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+### Admin Panel
+- Dashboard layout.
+- Product management.
+- User management.
+- Category management.
+- Order management.
+- Comments and reports sections.
+- Settings section.
+
+### Blog
+- Blog listing.
+- Individual blog details.
+
+## 🛠️ Technologies Used
+
+- React
+- TypeScript
+- Vite
+- Redux Toolkit
+- Redux Toolkit Query
+- React Router
+- Axios
+- Redux Persist
+- Bootstrap
+- CSS
+- JavaScript (ES6+)
+
+## ⚙️ Installation & Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/javadkrm/online-shop.git
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### 2. Navigate to the project directory
+
+```bash
+cd online-shop
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+### 5. Build for production
+
+```bash
+npm run build
+```
+
+## 📦 Deployment
+
+The project is deployed using GitHub Pages.
+
+Live URL:
+
+https://javadkrm.github.io/online-shop/
+
+## 👨‍💻 Developer
+
+**Mohamad Javad Karimi**
+
+- GitHub: [@javadkrm](https://github.com/javadkrm)
+- Live Project: [Online Shop](https://javadkrm.github.io/online-shop/)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository!
