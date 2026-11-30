@@ -1,5 +1,6 @@
 import './Home.scss'
 import ProductsList from '../../../features/products/components/productsList/ProductsList'
+import FeaturedBlogPosts from '../../../features/blog/components/featuredBlogPosts/FeaturedBlogPosts'
 import Slider from '../slider/Slider'
 
 function Home() {
@@ -19,6 +20,8 @@ function Home() {
                 </header>
                 <ProductsList />
             </section>
+
+            <FeaturedBlogPosts />
         </div>
     )
 }
