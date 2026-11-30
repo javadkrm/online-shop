@@ -10,12 +10,15 @@ const ProductsList = () => {
     const { category } = useParams()
     const { data: categories } = useGetCategoriesQuery()
     const [pagesByCategory, setPagesByCategory] = useState<Record<string, number>>({})
+    const [searchPage, setSearchPage] = useState(1)
     const categoryKey = category ?? 'all'
-    const currentPage = pagesByCategory[categoryKey] ?? 1
-    const limit = 8
-
     const [searchTerm, setSearchTerm] = useState('')
     const [debouncedSearch, setDebouncedSearch] = useState('')
+    const currentPage = debouncedSearch.trim()
+        ? searchPage
+        : pagesByCategory[categoryKey] ?? 1
+    const limit = 8
+
 
     const productsQuery = useGetProductsQuery(
         {
@@ -102,13 +105,12 @@ const ProductsList = () => {
     }, [searchTerm])
 
     useEffect(() => {
-        setPagesByCategory((pages) => {
-            if ((pages[categoryKey] ?? 1) === 1) {
-                return pages
-            }
+        setSearchPage(1)
 
-            return { ...pages, [categoryKey]: 1 }
-        })
+        setPagesByCategory((pages) => ({
+            ...pages,
+            [categoryKey]: 1,
+        }))
     }, [debouncedSearch, categoryKey])
 
     if (isLoading) {
@@ -200,12 +202,16 @@ const ProductsList = () => {
                 <button
                     type="button"
                     className="pagination-btn"
-                    onClick={() =>
-                        setPagesByCategory((pages) => ({
-                            ...pages,
-                            [categoryKey]: currentPage - 1,
-                        }))
-                    }
+                    onClick={() => {
+                        if (debouncedSearch.trim()) {
+                            setSearchPage((page) => page - 1)
+                        } else {
+                            setPagesByCategory((pages) => ({
+                                ...pages,
+                                [categoryKey]: currentPage - 1,
+                            }))
+                        }
+                    }}
                     disabled={currentPage === 1}
                 >
                     Previous
@@ -220,12 +226,16 @@ const ProductsList = () => {
                 <button
                     type="button"
                     className="pagination-btn"
-                    onClick={() =>
-                        setPagesByCategory((pages) => ({
-                            ...pages,
-                            [categoryKey]: currentPage + 1,
-                        }))
-                    }
+                    onClick={() => {
+                        if (debouncedSearch.trim()) {
+                            setSearchPage((page) => page + 1)
+                        } else {
+                            setPagesByCategory((pages) => ({
+                                ...pages,
+                                [categoryKey]: currentPage + 1,
+                            }))
+                        }
+                    }}
                     disabled={currentPage === totalPages}
                 >
                     Next
