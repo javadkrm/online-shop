@@ -39,6 +39,22 @@ export const productsApi = createApi({
             providesTags: ["Products"],
         }),
 
+        searchProducts: builder.query<
+            ProductsResponse,
+            {
+                query: string;
+                page: number;
+                limit: number;
+            }>({
+                query: ({ query, page, limit }) => ({
+                    url: 'products/search',
+                    params: {
+                        q: query,
+                        limit,
+                        skip: (page - 1) * limit,
+                    },
+                }),
+            }),
 
         getProductById: builder.query<Product, number>({
             query: (id) => `products/${id}`,
@@ -77,4 +93,11 @@ export const productsApi = createApi({
     }),
 });
 
-export const { useGetProductsQuery, useGetProductByIdQuery, useAddProductMutation, useDeleteProductMutation, useEditProductMutation, useGetCategoriesQuery } = productsApi;
+export const { useGetProductsQuery,
+    useGetProductByIdQuery,
+    useAddProductMutation,
+    useDeleteProductMutation,
+    useEditProductMutation,
+    useGetCategoriesQuery,
+    useSearchProductsQuery
+ } = productsApi;
