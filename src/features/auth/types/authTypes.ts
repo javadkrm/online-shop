@@ -1,3 +1,4 @@
+
 export interface User {
     id: string;
     name: string;
@@ -6,9 +7,17 @@ export interface User {
     image?: string;
 }
 
+export type AuthStatus =
+    | "idle"
+    | "loading"
+    | "succeeded"
+    | "failed";
+
 export interface AuthState {
     user: User | null;
     isAuthenticated: boolean;
+    status: AuthStatus;
+    error: string | null;
 }
 
 export interface LoginRequest {
