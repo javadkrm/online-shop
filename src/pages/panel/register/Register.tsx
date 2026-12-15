@@ -2,26 +2,25 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
-import './Register.scss'
 
 import {
     registerSchema,
     type RegisterFormValues
 } from "../../../features/auth/schemas/registerSchema";
 
-import { registerApi } from "../../../features/auth/services/authApi";
-import { saveAuthUser } from "../../../features/auth/services/authStorage";
+import { registerUser } from "../../../features/auth/authThunks";
+import { clearAuthError } from "../../../features/auth/authSlice";
 
-import { useAppDispatch } from "../../../app/hooks";
-import { login } from "../../../features/auth/authSlice";
-import ThemeToggle from "../../../components/ui/theme/ThemeToggle";
+import {
+    useAppDispatch,
+    useAppSelector
+} from "../../../app/hooks";
+import './Register.scss'
 
 function Register() {
     const {
         register,
         handleSubmit,
-        setError,
-        clearErrors,
         formState: { errors, isSubmitting }
     } = useForm<RegisterFormValues>({
         resolver: zodResolver(registerSchema),
@@ -31,32 +30,27 @@ function Register() {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
+    const { status, error } = useAppSelector(
+        state => state.auth
+    );
+
     const onSubmit = async (data: RegisterFormValues) => {
         try {
-            const response = await registerApi({
+            await dispatch(registerUser({
                 firstName: data.firstName,
                 lastName: data.lastName,
                 email: data.email,
                 password: data.password
-            });
-
-            saveAuthUser(response.user);
-            dispatch(login(response.user));
+            })).unwrap();
 
             navigate("/");
-        } catch (error) {
-            setError("root.server", {
-                type: "server",
-                message: error instanceof Error
-                    ? error.message
-                    : "Registration failed."
-            });
+        } catch {
+            // Error is already stored in Redux
         }
     };
 
     return (
         <section className="register-page">
-            <ThemeToggle />
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
                 <div>
                     <label htmlFor="firstName">First Name</label>
@@ -76,7 +70,7 @@ function Register() {
                         id="email"
                         type="email"
                         {...register("email", {
-                            onChange: () => clearErrors("root.server")
+                            onChange: () => dispatch(clearAuthError())
                         })}
                     />
                     {errors.email && <p>{errors.email.message}</p>}
@@ -104,12 +98,13 @@ function Register() {
                     )}
                 </div>
 
-                {errors.root?.server && (
-                    <p>{errors.root.server.message}</p>
-                )}
+                {error && <p>{error}</p>}
 
-                <button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Registering..." : "Register"}
+                <button
+                    type="submit"
+                    disabled={isSubmitting || status === "loading"}
+                >
+                    {status === "loading" ? "Registering..." : "Register"}
                 </button>
             </form>
         </section>
