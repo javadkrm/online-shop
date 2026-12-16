@@ -2,7 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { logout } from '../../../features/auth/authSlice'
-import { removeAuthUser } from '../../../features/auth/services/authStorage'
+import {
+    removeAccessToken,
+    removeAuthUser,
+} from '../../../features/auth/services/authStorage'
 import ThemeToggle from '../../../components/ui/theme/ThemeToggle'
 import './PanelLayout.scss'
 
@@ -61,6 +64,7 @@ function PanelLayout() {
 
     const handleLogout = () => {
         removeAuthUser()
+        removeAccessToken()
         dispatch(logout())
         navigate('/login', { replace: true })
     }

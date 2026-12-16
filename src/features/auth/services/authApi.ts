@@ -1,86 +1,76 @@
 
 import type {
-    User,
     LoginRequest,
     RegisterRequest,
-    AuthResponse
+    AuthApiResponse,
+    AuthResponse,
+    AuthApiUser,
+    CurrentUserApiResponse,
+    User,
 } from "../types/authTypes";
+import axiosInstance from "../../../services/api/axiosInstance";
 
-// Mock database - temporary, stored only in memory
-const users: Array<User & { password: string }> = [
-    {
-        id: "1",
-        name: "Mj",
-        email: "mjkarimi@gmail.com",
-        password: "mj123",
-        role: "admin",
-        image: "https://example.com/mj-avatar.jpg"
-    },
-    {
-        id: "2",
-        name: "Normal User",
-        email: "user@example.com",
-        password: "user123",
-        role: "user"
+function normalizeApiUser(user: AuthApiUser): User {
+    if (
+        !user ||
+        (typeof user.id !== "string" && typeof user.id !== "number") ||
+        typeof user.firstName !== "string" ||
+        typeof user.lastName !== "string" ||
+        typeof user.email !== "string" ||
+        (user.role !== "admin" && user.role !== "user")
+    ) {
+        throw new Error("The authentication server returned an invalid user.");
     }
-];
-
-// Simulate API delay
-function delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-export async function loginApi(
-    data: LoginRequest
-): Promise<AuthResponse> {
-    await delay(500);
-
-    const email = data.email.trim().toLowerCase();
-
-    const user = users.find(
-        item => item.email.toLowerCase() === email
-            && item.password === data.password
-    );
-
-    if (!user) {
-        throw new Error("Email or password is incorrect.");
-    }
-
-    const { password, ...safeUser } = user;
 
     return {
-        user: safeUser
+        id: String(user.id),
+        name: `${user.firstName} ${user.lastName}`.trim(),
+        email: user.email,
+        role: user.role,
+        image: user.image,
     };
+}
+
+function normalizeAuthResponse(response: AuthApiResponse): AuthResponse {
+    if (!response?.user || !response.accessToken) {
+        throw new Error("The authentication server returned an invalid response.");
+    }
+
+    return {
+        message: response.message,
+        accessToken: response.accessToken,
+        user: normalizeApiUser(response.user),
+    };
+}
+
+export async function loginApi(data: LoginRequest): Promise<AuthResponse> {
+    const response = await axiosInstance.post<AuthApiResponse>(
+        "/auth/login",
+        data
+    );
+
+    return normalizeAuthResponse(response.data);
+}
+
+export async function getCurrentUserApi(): Promise<User> {
+    const response = await axiosInstance.get<CurrentUserApiResponse>(
+        "/auth/me"
+    );
+
+    if (!response.data?.user) {
+        throw new Error("The authentication server returned an invalid user.");
+    }
+
+    return normalizeApiUser(response.data.user);
 }
 
 export async function registerApi(
     data: RegisterRequest
 ): Promise<AuthResponse> {
-    await delay(500);
-
-    const email = data.email.trim().toLowerCase();
-
-    const existingUser = users.some(
-        user => user.email.toLowerCase() === email
+    const response = await axiosInstance.post<AuthApiResponse>(
+        "/auth/register",
+        data
     );
 
-    if (existingUser) {
-        throw new Error("This email is already registered.");
-    }
-
-    const newUser: User & { password: string } = {
-        id: crypto.randomUUID(),
-        name: `${data.firstName.trim()} ${data.lastName.trim()}`,
-        email,
-        password: data.password,
-        role: "user"
-    };
-
-    users.push(newUser);
-
-    const { password, ...safeUser } = newUser;
-
-    return {
-        user: safeUser
-    };
+    return normalizeAuthResponse(response.data);
 }

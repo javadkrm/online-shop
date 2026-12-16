@@ -38,23 +38,35 @@ export interface Product {
   thumbnail: string;
 }
 
-export interface NewProduct {
+export interface CreateProductRequest {
   title: string;
-  price: number;
-  image: string;
+  price?: number;
+  description?: string;
+  category?: string;
+  discountPercentage?: number;
+  stock?: number;
+  brand?: string;
+  tags?: string[];
+  thumbnail?: string;
+  images?: string[];
 }
 
-export interface ProductResponse {
+export interface UpdateProductRequest extends Partial<CreateProductRequest> {
+  id: number;
+}
+
+export interface DeleteProductResponse extends Product {
+  isDeleted: boolean;
+  deletedOn: string;
+}
+
+export interface ProductsResponse {
   products: Product[];
   total: number;
   skip: number;
   limit: number;
 }
 
-export interface ApiError {
-  message: string;
-  status: number;
-}
 export interface Category {
   slug: string;
   name: string;

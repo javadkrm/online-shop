@@ -1,6 +1,7 @@
 
 import { Link, useParams } from 'react-router-dom'
 import { useGetCategoriesQuery } from '../services/productsApi'
+import { getApiErrorMessage } from '../../../services/api/apiErrorHandler'
 import './Categories.scss'
 
 function Categories() {
@@ -9,6 +10,7 @@ function Categories() {
         data: categories,
         isLoading,
         isError,
+        error,
     } = useGetCategoriesQuery()
 
     return (
@@ -59,7 +61,7 @@ function Categories() {
 
             {isError && (
                 <p className="categories__error" role="alert">
-                    Categories could not be loaded. You can still browse all products.
+                    {getApiErrorMessage(error).message} You can still browse all products.
                 </p>
             )}
         </section>

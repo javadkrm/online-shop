@@ -2,8 +2,8 @@
 import { useReducer, type ChangeEvent, type FormEvent } from "react"
 import { useNavigate } from "react-router-dom"
 
-import { login } from "../../authSlice"
-import { useAppDispatch } from "../../../../app/hooks"
+import { loginUser } from "../../authThunks"
+import { useAppDispatch, useAppSelector } from "../../../../app/hooks"
 
 interface FormState {
     email: string
@@ -47,6 +47,7 @@ function Login() {
 
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
+    const { status, error } = useAppSelector((state) => state.auth)
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         dispatchForm({
@@ -56,47 +57,19 @@ function Login() {
         })
     }
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
-        const email = form.email.trim().toLowerCase()
-        const password = form.password
-
-        // Mock authentication
-        let user = null
-
-        if (
-            email === "admin@example.com" &&
-            password === "admin123"
-        ) {
-            user = {
-                id: "1",
-                name: "Admin",
-                email,
-                role: "admin" as const
-            }
-        } else if (
-            email === "user@example.com" &&
-            password === "user123"
-        ) {
-            user = {
-                id: "2",
-                name: "Normal User",
-                email,
-                role: "user" as const
-            }
+        try {
+            await dispatch(loginUser({
+                email: form.email.trim(),
+                password: form.password
+            })).unwrap()
+            dispatchForm({ type: "RESET" })
+            navigate("/")
+        } catch {
+            // The rejected thunk stores the error in Redux.
         }
-
-        if (!user) {
-            alert("Invalid email or password")
-            return
-        }
-
-        dispatch(login(user))
-
-        dispatchForm({ type: "RESET" })
-
-        navigate("/")
     }
 
     return (
@@ -119,8 +92,10 @@ function Login() {
                 required
             />
 
-            <button type="submit">
-                Login
+            {error && <p role="alert">{error.message}</p>}
+
+            <button type="submit" disabled={status === "loading" || status === "checking"}>
+                {status === "loading" || status === "checking" ? "Loading..." : "Login"}
             </button>
 
             <button

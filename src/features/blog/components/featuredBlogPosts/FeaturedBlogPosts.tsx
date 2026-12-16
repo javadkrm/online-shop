@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useGetPostsQuery } from '../../services/blogApi'
 import BlogCard from '../BlogCard/BlogCard'
+import { getApiErrorMessage } from '../../../../services/api/apiErrorHandler'
 import './FeaturedBlogPosts.css'
 
 function FeaturedBlogPosts() {
@@ -8,6 +9,7 @@ function FeaturedBlogPosts() {
         data,
         isLoading,
         isError,
+        error,
         refetch,
     } = useGetPostsQuery({ page: 1, limit: 3 })
     const posts = data?.posts ?? []
@@ -37,7 +39,7 @@ function FeaturedBlogPosts() {
             ) : isError ? (
                 <div className="home-blog__status" role="alert">
                     <h3>Articles couldn’t be loaded</h3>
-                    <p>Something went wrong while loading the articles.</p>
+                    <p>{getApiErrorMessage(error).message}</p>
                     <button type="button" onClick={refetch}>
                         Try again
                     </button>

@@ -1,8 +1,8 @@
-import axios from "axios";
+import axiosInstance from "../../../services/api/axiosInstance";
 import { type User } from "../types/User";
 
 export const getUsers = async (): Promise<User[]> => {
-    const response = await axios.get<User[]>(
+    const response = await axiosInstance.get<User[]>(
         "https://jsonplaceholder.typicode.com/users"
     );
 

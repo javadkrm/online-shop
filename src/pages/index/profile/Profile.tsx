@@ -2,7 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { logout } from "../../../features/auth/authSlice";
-import { removeAuthUser } from "../../../features/auth/services/authStorage";
+import {
+  removeAccessToken,
+  removeAuthUser,
+} from "../../../features/auth/services/authStorage";
 import "./Profile.scss";
 
 function getInitials(name = "") {
@@ -39,6 +42,7 @@ function Profile() {
 
   const logoutHandler = () => {
     removeAuthUser();
+    removeAccessToken();
     dispatch(logout());
     navigate("/login");
   };

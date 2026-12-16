@@ -1,26 +1,23 @@
 import { configureStore } from "@reduxjs/toolkit"
 import cartSlice from "../features/cart/cartSlice"
 import { cartStorageMiddleware } from "../features/cart/services/cartStorageMiddleware"
-import { productsApi } from "../features/products/services/productsApi"
-import productSlice from "../features/products/ProductSlice"
 import feedbackSlice from "../features/feedback/feedbackSlice"
 import { authReducer } from "../features/auth/authSlice"
-import { blogApi } from "../features/blog/services/blogApi"
+import "../features/products/services/productsApi"
+import "../features/blog/services/blogApi"
+import { baseApi } from "../services/api/baseApi"
 
 const store = configureStore({
     reducer: {
         cart: cartSlice,
-        [productsApi.reducerPath]: productsApi.reducer,
-        [blogApi.reducerPath]: blogApi.reducer,
-        products: productSlice,
+        [baseApi.reducerPath]: baseApi.reducer,
         feedback: feedbackSlice,
         auth: authReducer
     },
     middleware: getDefaultMiddleware =>
         getDefaultMiddleware()
             .concat(cartStorageMiddleware)
-            .concat(productsApi.middleware)
-            .concat(blogApi.middleware)
+            .concat(baseApi.middleware)
 })
 
 export default store

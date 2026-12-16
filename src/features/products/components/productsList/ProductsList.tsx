@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import Categories from '../../categories/Categories'
 import { useGetCategoriesQuery } from '../../services/productsApi'
+import { getApiErrorMessage } from '../../../../services/api/apiErrorHandler'
 
 const ProductsList = () => {
     const { category } = useParams()
@@ -138,12 +139,13 @@ const ProductsList = () => {
     }
 
     if (isError) {
+        const apiError = getApiErrorMessage(error)
         const errorMessage =
-            'status' in error && error.status === 404
+            apiError.status === 404
                 ? category
                     ? 'The requested category could not be found.'
                     : 'The requested product could not be found.'
-                : 'A server connection error occurred.'
+                : apiError.message
 
         return (
             <div className="products-container">

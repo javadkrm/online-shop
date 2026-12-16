@@ -5,10 +5,11 @@ import { useParams } from 'react-router-dom';
 import { useAppDispatch } from '../../../../app/hooks';
 import { addToCart } from '../../../cart/cartSlice';
 import { addToast } from '../../../feedback/feedbackSlice';
+import { getApiErrorMessage } from '../../../../services/api/apiErrorHandler';
 
 function ProductDetails() {
     const productId = useParams().id;
-    const { data: product, isLoading, isError } = useGetProductByIdQuery(Number(productId));
+    const { data: product, isLoading, isError, error } = useGetProductByIdQuery(Number(productId));
 
     const [activeImage, setActiveImage] = useState('');
     const [quantity, setQuantity] = useState(1);
@@ -50,7 +51,7 @@ function ProductDetails() {
         return (
             <div className="product-status-container error">
                 <span className="error-icon">⚠️</span>
-                <p className="error-text">Unable to load product information or product not found!</p>
+                <p className="error-text">{getApiErrorMessage(error).message}</p>
             </div>
         );
     }
