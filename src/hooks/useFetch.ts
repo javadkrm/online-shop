@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getApiErrorMessage } from "../services/api/apiErrorHandler";
 
 function useFetch<T>(url: string) {
 
@@ -20,15 +21,26 @@ function useFetch<T>(url: string) {
                 });
 
                 if (!response.ok) {
-                    throw new Error("Failed to fetch data");
+                    let responseData: unknown;
+                    try {
+                        responseData = await response.json();
+                    } catch {
+                        responseData = undefined;
+                    }
+
+                    throw getApiErrorMessage({
+                        status: response.status,
+                        data: responseData,
+                        error: response.statusText,
+                    });
                 }
 
                 const result: T = await response.json();
 
                 setData(result);
             } catch (err) {
-                if (err instanceof Error && err.name !== "AbortError") {
-                    setError(err.message);
+                if (!(err instanceof Error && err.name === "AbortError")) {
+                    setError(getApiErrorMessage(err).message);
                 }
             } finally {
                 if (!controller.signal.aborted) {

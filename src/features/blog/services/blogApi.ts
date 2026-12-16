@@ -1,5 +1,6 @@
 
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { createApiBaseQuery } from "../../../services/api/apiBaseQuery";
 
 import type {
     BlogPost,
@@ -10,9 +11,7 @@ import type {
 export const blogApi = createApi({
     reducerPath: "blogApi",
 
-    baseQuery: fetchBaseQuery({
-        baseUrl: "https://dummyjson.com/",
-    }),
+    baseQuery: createApiBaseQuery("https://dummyjson.com/"),
 
     endpoints: (builder) => ({
         getPosts: builder.query<BlogResponse, { page: number; limit: number }>({

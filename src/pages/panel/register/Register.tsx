@@ -98,13 +98,17 @@ function Register() {
                     )}
                 </div>
 
-                {error && <p>{error}</p>}
+                {error && <p role="alert">{error.message}</p>}
 
                 <button
                     type="submit"
-                    disabled={isSubmitting || status === "loading"}
+                    disabled={isSubmitting || status === "loading" || status === "checking"}
                 >
-                    {status === "loading" ? "Registering..." : "Register"}
+                    {status === "checking"
+                        ? "Checking session..."
+                        : status === "loading"
+                            ? "Registering..."
+                            : "Register"}
                 </button>
             </form>
         </section>

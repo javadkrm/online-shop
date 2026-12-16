@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useGetPostsQuery } from "../../services/blogApi";
 import BlogCard from "../BlogCard/BlogCard";
+import { getApiErrorMessage } from "../../../../services/api/apiErrorHandler";
 import "./BLogList.scss";
 
 function BlogList() {
@@ -11,6 +12,7 @@ function BlogList() {
         isLoading,
         isFetching,
         isError,
+        error,
         refetch,
     } = useGetPostsQuery({ page: currentPage, limit });
 
@@ -50,7 +52,7 @@ function BlogList() {
                 <div className="blog-list__status blog-list__status--error" role="alert">
                     <span className="blog-list__status-icon" aria-hidden="true">!</span>
                     <h2 id="blog-list-title">Articles couldn’t be loaded</h2>
-                    <p>Something went wrong while loading the articles. Please try again.</p>
+                    <p>{getApiErrorMessage(error).message}</p>
                     <button className="blog-list__retry" type="button" onClick={refetch}>
                         Try again
                     </button>

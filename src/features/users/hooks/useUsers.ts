@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getUsers } from "../services/usersService";
 import { type User } from "../types/User";
+import { getApiErrorMessage } from "../../../services/api/apiErrorHandler";
 
 export function useUsers() {
   const [users, setUsers] = useState<User[]>([]);
@@ -13,8 +14,8 @@ export function useUsers() {
         setLoading(true);
         const data = await getUsers();
         setUsers(data);
-      } catch {
-        setError("دریافت کاربران با خطا مواجه شد");
+      } catch (error) {
+        setError(getApiErrorMessage(error).message);
       } finally {
         setLoading(false);
       }

@@ -1,7 +1,8 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import type { ApiError, Product, ProductResponse } from "./types/Product";
+import type { Product, ProductResponse } from "./types/Product";
 import { getProducts } from "./services/ProductService";
 import type { RootState } from "../../app/store";
+import { getApiErrorMessage, type ApiError } from "../../services/api/apiErrorHandler";
 
 export const fetchProducts = createAsyncThunk<
   ProductResponse,
@@ -13,12 +14,7 @@ export const fetchProducts = createAsyncThunk<
     try {
       return await getProducts(page, limit);
     } catch (error) {
-      const apiError = error as ApiError;
-
-      return rejectWithValue({
-        message: apiError.message || "Failed to fetch products",
-        status: apiError.status || 500,
-      });
+      return rejectWithValue(getApiErrorMessage(error));
     }
   },
   {
@@ -90,7 +86,6 @@ const productSlice = createSlice({
 
         state.error = action.payload ?? {
           message: action.error.message ?? "Something went wrong",
-          status: 500,
         };
       })
   },

@@ -51,10 +51,7 @@ export interface ProductResponse {
   limit: number;
 }
 
-export interface ApiError {
-  message: string;
-  status: number;
-}
+export type { ApiError } from "../../../services/api/apiErrorHandler";
 export interface Category {
   slug: string;
   name: string;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useGetPostByIdQuery } from "../../../features/blog/services/blogApi";
+import { getApiErrorMessage } from "../../../services/api/apiErrorHandler";
 import "./BlogDetails.scss";
 
 function getReadingTimeMinutes(text: string): number {
@@ -21,6 +22,7 @@ function BlogDetails() {
     data: post,
     isLoading,
     isError,
+    error,
     refetch,
   } = useGetPostByIdQuery(postId, {
     skip: !isValidPostId,
@@ -120,10 +122,7 @@ function BlogDetails() {
             !
           </span>
           <h1>Article unavailable</h1>
-          <p>
-            We couldn&apos;t load this article. Check your connection and try
-            again.
-          </p>
+          <p>{getApiErrorMessage(error).message}</p>
           <div className="blog-details__status-actions">
             <button
               className="blog-details__back-button"

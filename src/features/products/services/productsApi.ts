@@ -1,5 +1,6 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
 import type { Category, Product } from "../types/Product";
+import { createApiBaseQuery } from "../../../services/api/apiBaseQuery";
 
 interface ProductsResponse {
     products: Product[];
@@ -12,9 +13,7 @@ export const productsApi = createApi({
     tagTypes: ["Products"],
     reducerPath: "productsApi",
 
-    baseQuery: fetchBaseQuery({
-        baseUrl: "https://dummyjson.com/",
-    }),
+    baseQuery: createApiBaseQuery("https://dummyjson.com/"),
 
     endpoints: (builder) => ({
 

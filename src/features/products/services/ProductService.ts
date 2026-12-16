@@ -1,4 +1,5 @@
-import type { ApiError, ProductResponse } from "../types/Product";
+import type { ProductResponse } from "../types/Product";
+import { getApiErrorMessage } from "../../../services/api/apiErrorHandler";
 
 export async function getProducts(
   page: number,
@@ -11,14 +12,18 @@ export async function getProducts(
   );
 
   if (!response.ok) {
-    const errorData = await response.json();
+    let responseData: unknown;
+    try {
+      responseData = await response.json();
+    } catch {
+      responseData = undefined;
+    }
 
-    const error: ApiError = {
-      message: errorData.message ?? "Failed to fetch products",
+    throw getApiErrorMessage({
       status: response.status,
-    };
-
-    throw error;
+      data: responseData,
+      error: response.statusText,
+    });
   }
 
   return response.json() as Promise<ProductResponse>;

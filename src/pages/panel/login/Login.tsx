@@ -1,7 +1,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import {
     loginSchema,
@@ -29,6 +29,7 @@ function Login() {
 
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const { status, error } = useAppSelector(
         state => state.auth
@@ -37,7 +38,11 @@ function Login() {
     const onSubmit = async (data: LoginFormValues) => {
         try {
             await dispatch(loginUser(data)).unwrap();
-            navigate("/");
+            const from = location.state?.from;
+            const redirectTo = typeof from?.pathname === "string"
+                ? `${from.pathname}${from.search ?? ""}${from.hash ?? ""}`
+                : "/";
+            navigate(redirectTo, { replace: true });
         } catch {
             // Error is already stored in Redux
         }
@@ -70,13 +75,17 @@ function Login() {
                     {errors.password && <p>{errors.password.message}</p>}
                 </div>
 
-                {error && <p>{error}</p>}
+                {error && <p role="alert">{error.message}</p>}
 
                 <button
                     type="submit"
-                    disabled={isSubmitting || status === "loading"}
+                    disabled={isSubmitting || status === "loading" || status === "checking"}
                 >
-                    {status === "loading" ? "Loading..." : "Login"}
+                    {status === "checking"
+                        ? "Checking session..."
+                        : status === "loading"
+                            ? "Loading..."
+                            : "Login"}
                 </button>
             </form>
         </section>
