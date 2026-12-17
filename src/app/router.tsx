@@ -20,6 +20,7 @@ import CategoriesManagement from "../features/products/components/categoriesMana
 import OrdersManagement from "../features/orders/components/ordersManagement/OrdersManagement"
 import UsersManagement from "../features/users/components/usersManagement/UsersManagement"
 import PanelDashboard from "../features/dashboard/Dashboard"
+import Unauthorized from "../pages/panel/unauthorized/Unauthorized"
 
 export const router = createBrowserRouter(
     [
@@ -52,6 +53,10 @@ export const router = createBrowserRouter(
         {
             path: '/register',
             element: <Register />
+        },
+        {
+            path: '/unauthorized',
+            element: <Unauthorized />
         },
         {
             path: '/panel',

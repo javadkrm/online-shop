@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppDispatch } from "../../../../app/hooks";
 import { addToast } from "../../../feedback/feedbackSlice";
 import { getApiErrorMessage } from "../../../../services/api/apiErrorHandler";
 import {
     useDeleteProductMutation,
     useGetProductsQuery,
+    useSearchProductsQuery,
 } from "../../services/productsApi";
 import type { Product } from "../../types/Product";
 import "./ProductsManagement.scss";
@@ -15,22 +16,47 @@ const PRODUCTS_PER_PAGE = 10;
 function ProductsManagement() {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
+    const [searchParams] = useSearchParams();
+    const searchTerm = searchParams.get("search")?.trim() ?? "";
+    const [debouncedSearch, setDebouncedSearch] = useState("");
     const [page, setPage] = useState(1);
     const [productToDelete, setProductToDelete] = useState<Product | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [deletingProductId, setDeletingProductId] = useState<number | null>(null);
     const deleteRequestInProgress = useRef(false);
+    const isSearchDebouncing = searchTerm !== debouncedSearch;
+    const productsQuery = useGetProductsQuery(
+        {
+            page,
+            limit: PRODUCTS_PER_PAGE,
+        },
+        {
+            skip: isSearchDebouncing || searchTerm.length > 0,
+        }
+    );
+    const searchQuery = useSearchProductsQuery(
+        {
+            query: debouncedSearch,
+            page,
+            limit: PRODUCTS_PER_PAGE,
+        },
+        {
+            skip:
+                isSearchDebouncing ||
+                searchTerm.length === 0 ||
+                debouncedSearch.length === 0,
+        }
+    );
+    const activeQuery = searchTerm.length > 0 ? searchQuery : productsQuery;
     const {
-        currentData,
+        currentData: queryCurrentData,
         isLoading,
         isFetching,
         isError,
         error,
         refetch,
-    } = useGetProductsQuery({
-        page,
-        limit: PRODUCTS_PER_PAGE,
-    });
+    } = activeQuery;
+    const currentData = isSearchDebouncing ? undefined : queryCurrentData;
     const [deleteProduct, { isLoading: isDeleteLoading }] =
         useDeleteProductMutation();
 
@@ -39,8 +65,21 @@ function ProductsManagement() {
         1,
         Math.ceil((currentData?.total ?? 0) / PRODUCTS_PER_PAGE)
     );
-    const isInitialLoading = isLoading || (isFetching && !currentData);
+    const isInitialLoading =
+        isSearchDebouncing ||
+        isLoading ||
+        (isFetching && !currentData);
     const isDeleting = deletingProductId !== null || isDeleteLoading;
+
+    useEffect(() => {
+        setPage(1);
+
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchTerm);
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
 
     useEffect(() => {
         if (currentData && page > totalPages) {
@@ -78,7 +117,7 @@ function ProductsManagement() {
             dispatch(addToast({
                 id: `product-deleted-${Date.now()}`,
                 type: "success",
-                message: `${productToDelete.title} was deleted successfully.`,
+                message: `${productToDelete.title} was deleted in the demo environment. Changes are not permanent.`,
             }));
             setProductToDelete(null);
         } catch (error) {

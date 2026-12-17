@@ -25,7 +25,7 @@ function AddProduct() {
             dispatch(addToast({
                 id: `product-added-${Date.now()}`,
                 type: 'success',
-                message: 'Product added successfully.',
+                message: 'Product added in the demo environment. Changes are not permanent.',
             }));
             navigate('/panel/products');
         } catch (error) {
