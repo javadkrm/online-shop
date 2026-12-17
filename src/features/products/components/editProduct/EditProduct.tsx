@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAppDispatch } from "../../../../app/hooks";
 import { addToast } from "../../../feedback/feedbackSlice";
@@ -31,6 +31,10 @@ function EditProduct() {
     });
     const [editProduct, { isLoading: isUpdating }] =
         useEditProductMutation();
+
+    useEffect(() => {
+        setErrorMessage(null);
+    }, [productId]);
 
     const handleSubmit = async (values: ProductFormValues) => {
         setErrorMessage(null);
