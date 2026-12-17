@@ -1,35 +1,58 @@
 import './AddProduct.scss';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAppDispatch } from '../../../../app/hooks';
+import { addToast } from '../../../feedback/feedbackSlice';
+import { getApiErrorMessage } from '../../../../services/api/apiErrorHandler';
+import { useAddProductMutation } from '../../services/productsApi';
+import type { CreateProductRequest } from '../../types/Product';
+import type { ProductFormValues } from '../../schemas/productSchema';
+import ProductForm from '../productForm/ProductForm';
 
 function AddProduct() {
+    const navigate = useNavigate();
+    const dispatch = useAppDispatch();
+    const [addProduct, { isLoading }] = useAddProductMutation();
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const handelSubmit = (e: React.FormEvent<HTMLButtonElement>) => {
-        e.preventDefault();
-        // Handle form submission logic here
-    }
+    const handleSubmit = async (values: ProductFormValues) => {
+        setErrorMessage(null);
+
+        const request: CreateProductRequest = values;
+
+        try {
+            await addProduct(request).unwrap();
+            dispatch(addToast({
+                id: `product-added-${Date.now()}`,
+                type: 'success',
+                message: 'Product added successfully.',
+            }));
+            navigate('/panel/products');
+        } catch (error) {
+            setErrorMessage(getApiErrorMessage(error).message);
+        }
+    };
 
     return (
-        <div className="add-product">
-            <h1>Add Product</h1>
-            <form>
-                <div className="form-group">
-                    <label htmlFor="title">Title</label>
-                    <input type="text" id="title" name="title" />
+        <section className="product-form-page">
+            <div className="product-form-page__header">
+                <p>Shop Management</p>
+                <h1>Add Product</h1>
+                <span>Create a new product for your catalog.</span>
+            </div>
+
+            {errorMessage && (
+                <div className="product-form-page__error" role="alert">
+                    {errorMessage}
                 </div>
-                <div className="form-group">
-                    <label htmlFor="description">Description</label>
-                    <textarea id="description" name="description"></textarea>
-                </div>
-                <div className="form-group">
-                    <label htmlFor="price">Price</label>
-                    <input type="number" id="price" name="price" />
-                </div>
-                <div className="form-group">
-                    <label htmlFor="category">Category</label>
-                    <input type="text" id="category" name="category" />
-                </div>
-                <button type="submit" onClick={handelSubmit}>Add Product</button>
-            </form>
-        </div>
+            )}
+
+            <ProductForm
+                onSubmit={handleSubmit}
+                isLoading={isLoading}
+                submitLabel="Add Product"
+            />
+        </section>
     );
 }
 

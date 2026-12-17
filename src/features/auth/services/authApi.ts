@@ -9,6 +9,16 @@ import type {
     User,
 } from "../types/authTypes";
 import axiosInstance from "../../../services/api/axiosInstance";
+import { getAccessToken } from "./authStorage";
+
+const MOCK_ACCESS_TOKEN = "dev-admin-access-token";
+const MOCK_AUTH_USER: AuthApiUser = {
+    id: "dev-admin",
+    firstName: "MJ",
+    lastName: "Karimi",
+    email: "mjkarimi@gmail.com",
+    role: "admin",
+};
 
 function normalizeApiUser(user: AuthApiUser): User {
     if (
@@ -44,6 +54,24 @@ function normalizeAuthResponse(response: AuthApiResponse): AuthResponse {
 }
 
 export async function loginApi(data: LoginRequest): Promise<AuthResponse> {
+    if (import.meta.env.DEV) {
+        if (
+            data.email.trim().toLowerCase() === MOCK_AUTH_USER.email &&
+            data.password === "mj123"
+        ) {
+            return normalizeAuthResponse({
+                message: "Development login successful.",
+                accessToken: MOCK_ACCESS_TOKEN,
+                user: MOCK_AUTH_USER,
+            });
+        }
+
+        throw {
+            status: 401,
+            message: "Invalid email or password.",
+        };
+    }
+
     const response = await axiosInstance.post<AuthApiResponse>(
         "/auth/login",
         data
@@ -53,6 +81,17 @@ export async function loginApi(data: LoginRequest): Promise<AuthResponse> {
 }
 
 export async function getCurrentUserApi(): Promise<User> {
+    if (import.meta.env.DEV) {
+        if (getAccessToken() !== MOCK_ACCESS_TOKEN) {
+            throw {
+                status: 401,
+                message: "The development session is invalid.",
+            };
+        }
+
+        return normalizeApiUser(MOCK_AUTH_USER);
+    }
+
     const response = await axiosInstance.get<CurrentUserApiResponse>(
         "/auth/me"
     );
