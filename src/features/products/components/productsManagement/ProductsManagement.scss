@@ -342,6 +342,142 @@
         }
     }
 
+    &__dialog-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        display: grid;
+        place-items: center;
+        padding: 1.25rem;
+        background: var(--color-overlay);
+        backdrop-filter: blur(6px);
+        animation: products-management-dialog-fade 0.16s ease-out;
+    }
+
+    &__dialog {
+        width: min(100%, 30rem);
+        animation: products-management-dialog-pop 0.18s ease-out;
+    }
+
+    &__dialog-content {
+        overflow: hidden;
+        border: 1px solid var(--color-border);
+        border-radius: 1.1rem;
+        background: var(--color-surface-raised);
+        box-shadow: var(--shadow-floating);
+    }
+
+    &__dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 1.25rem 1.35rem 1rem;
+
+        h2 {
+            margin: 0;
+            color: var(--color-text-primary);
+            font-size: 1.15rem;
+            font-weight: 750;
+        }
+    }
+
+    &__dialog-icon {
+        display: grid;
+        width: 2.75rem;
+        height: 2.75rem;
+        flex: 0 0 2.75rem;
+        place-items: center;
+        border: 1px solid var(--color-danger-border);
+        border-radius: 0.85rem;
+        background: var(--color-danger-soft);
+        color: var(--color-danger);
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    &__dialog-body {
+        padding: 0 1.35rem 1.25rem;
+
+        p {
+            margin: 0;
+            color: var(--color-text-secondary);
+            line-height: 1.65;
+        }
+
+        strong {
+            color: var(--color-text-primary);
+        }
+    }
+
+    &__dialog-error {
+        margin-top: 1rem;
+        padding: 0.75rem 0.85rem;
+        border: 1px solid var(--color-danger-border);
+        border-radius: 0.65rem;
+        background: var(--color-danger-soft);
+        color: var(--color-danger);
+        font-size: 0.82rem;
+        line-height: 1.45;
+    }
+
+    &__dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.65rem;
+        padding: 1rem 1.35rem;
+        border-top: 1px solid var(--color-border);
+        background: var(--color-surface-muted);
+    }
+
+    &__dialog-cancel,
+    &__dialog-confirm {
+        min-height: 2.65rem;
+        padding: 0.65rem 1rem;
+        border-radius: 0.65rem;
+        font-size: 0.84rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+            background-color 0.16s ease,
+            border-color 0.16s ease,
+            transform 0.16s ease,
+            opacity 0.16s ease;
+
+        &:focus-visible {
+            outline: 3px solid var(--color-accent-ring);
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.58;
+        }
+    }
+
+    &__dialog-cancel {
+        border: 1px solid var(--color-border-strong);
+        background: var(--color-surface);
+        color: var(--color-text-primary);
+
+        &:hover:not(:disabled) {
+            border-color: var(--color-accent);
+            background: var(--color-accent-soft);
+            color: var(--color-accent);
+        }
+    }
+
+    &__dialog-confirm {
+        border: 1px solid var(--color-danger);
+        background: var(--color-danger);
+        color: var(--color-on-danger);
+
+        &:hover:not(:disabled) {
+            border-color: var(--color-danger-hover);
+            background: var(--color-danger-hover);
+            transform: translateY(-1px);
+        }
+    }
+
     @media (max-width: 640px) {
         padding: 1rem;
 
@@ -382,5 +518,27 @@
 @keyframes products-management-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+@keyframes products-management-dialog-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes products-management-dialog-pop {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }

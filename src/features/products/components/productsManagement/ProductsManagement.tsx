@@ -1,14 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAppDispatch } from "../../../../app/hooks";
+import { addToast } from "../../../feedback/feedbackSlice";
 import { getApiErrorMessage } from "../../../../services/api/apiErrorHandler";
-import { useGetProductsQuery } from "../../services/productsApi";
+import {
+    useDeleteProductMutation,
+    useGetProductsQuery,
+} from "../../services/productsApi";
+import type { Product } from "../../types/Product";
 import "./ProductsManagement.scss";
 
 const PRODUCTS_PER_PAGE = 10;
 
 function ProductsManagement() {
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
     const [page, setPage] = useState(1);
+    const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [deletingProductId, setDeletingProductId] = useState<number | null>(null);
+    const deleteRequestInProgress = useRef(false);
     const {
         currentData,
         isLoading,
@@ -20,6 +31,8 @@ function ProductsManagement() {
         page,
         limit: PRODUCTS_PER_PAGE,
     });
+    const [deleteProduct, { isLoading: isDeleteLoading }] =
+        useDeleteProductMutation();
 
     const products = currentData?.products ?? [];
     const totalPages = Math.max(
@@ -27,12 +40,54 @@ function ProductsManagement() {
         Math.ceil((currentData?.total ?? 0) / PRODUCTS_PER_PAGE)
     );
     const isInitialLoading = isLoading || (isFetching && !currentData);
+    const isDeleting = deletingProductId !== null || isDeleteLoading;
 
     useEffect(() => {
         if (currentData && page > totalPages) {
             setPage(totalPages);
         }
     }, [currentData, page, totalPages]);
+
+    const handleDeleteRequest = (product: Product) => {
+        setDeleteError(null);
+        setProductToDelete(product);
+    };
+
+    const handleCancelDelete = () => {
+        if (isDeleting) return;
+
+        setProductToDelete(null);
+        setDeleteError(null);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (
+            !productToDelete ||
+            isDeleting ||
+            deleteRequestInProgress.current
+        ) {
+            return;
+        }
+
+        deleteRequestInProgress.current = true;
+        setDeleteError(null);
+        setDeletingProductId(productToDelete.id);
+
+        try {
+            await deleteProduct(productToDelete.id).unwrap();
+            dispatch(addToast({
+                id: `product-deleted-${Date.now()}`,
+                type: "success",
+                message: `${productToDelete.title} was deleted successfully.`,
+            }));
+            setProductToDelete(null);
+        } catch (error) {
+            setDeleteError(getApiErrorMessage(error).message);
+        } finally {
+            deleteRequestInProgress.current = false;
+            setDeletingProductId(null);
+        }
+    };
 
     return (
         <section className="products-management">
@@ -151,10 +206,14 @@ function ProductsManagement() {
                                                 <button
                                                     type="button"
                                                     className="products-management__action products-management__action--delete"
-                                                    disabled
-                                                    title="Delete is available in the next step"
+                                                    disabled={
+                                                        deletingProductId === product.id
+                                                    }
+                                                    onClick={() => handleDeleteRequest(product)}
                                                 >
-                                                    Delete
+                                                    {deletingProductId === product.id
+                                                        ? "Deleting..."
+                                                        : "Delete"}
                                                 </button>
                                             </div>
                                         </td>
@@ -194,6 +253,73 @@ function ProductsManagement() {
                         </nav>
                     </div>
                 </>
+            )}
+
+            {productToDelete && (
+                <div
+                    className="products-management__dialog-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="delete-product-dialog-title"
+                    aria-describedby="delete-product-dialog-description"
+                >
+                    <div className="products-management__dialog">
+                        <div className="products-management__dialog-content">
+                            <div className="products-management__dialog-header">
+                                <span
+                                    className="products-management__dialog-icon"
+                                    aria-hidden="true"
+                                >
+                                    !
+                                </span>
+                                <h2
+                                    id="delete-product-dialog-title"
+                                >
+                                    Delete Product
+                                </h2>
+                            </div>
+
+                            <div className="products-management__dialog-body">
+                                <p id="delete-product-dialog-description">
+                                    Are you sure you want to delete{" "}
+                                    <strong>{productToDelete.title}</strong>?
+                                </p>
+
+                                {deleteError && (
+                                    <div
+                                        className="products-management__dialog-error"
+                                        role="alert"
+                                    >
+                                        {deleteError}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="products-management__dialog-actions">
+                                <button
+                                    type="button"
+                                    className="products-management__dialog-cancel"
+                                    disabled={isDeleting}
+                                    onClick={handleCancelDelete}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    className="products-management__dialog-confirm"
+                                    disabled={isDeleting}
+                                    onClick={() => void handleConfirmDelete()}
+                                >
+                                    {isDeleting
+                                        ? "Deleting..."
+                                        : deleteError
+                                            ? "Try Again"
+                                            : "Confirm Delete"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             )}
         </section>
     );
