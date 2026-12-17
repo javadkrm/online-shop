@@ -18,6 +18,7 @@ import ProductsManagement from "../features/products/components/productsManageme
 import EditProduct from "../features/products/components/editProduct/EditProduct"
 import CategoriesManagement from "../features/products/components/categoriesManagement/CategoriesManagement"
 import OrdersManagement from "../features/orders/components/ordersManagement/OrdersManagement"
+import PanelDashboard from "../features/dashboard/Dashboard"
 
 export const router = createBrowserRouter(
     [
@@ -60,7 +61,7 @@ export const router = createBrowserRouter(
                     children: [
                         {
                             index: true,
-                            element: <PanelSection section="dashboard" />
+                            element: <PanelDashboard />
                         },
                         {
                             path: 'products',
