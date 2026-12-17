@@ -10,6 +10,8 @@ export const baseApi = createApi({
         "Categories",
         "Carts",
         "Cart",
+        "Users",
+        "User",
         "BlogPosts",
         "BlogPost",
         "BlogComments",

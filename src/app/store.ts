@@ -6,6 +6,7 @@ import { authReducer } from "../features/auth/authSlice"
 import "../features/products/services/productsApi"
 import "../features/blog/services/blogApi"
 import "../features/orders/services/ordersApi"
+import "../features/users/services/usersApi"
 import { baseApi } from "../services/api/baseApi"
 
 const store = configureStore({

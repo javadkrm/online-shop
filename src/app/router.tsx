@@ -18,6 +18,7 @@ import ProductsManagement from "../features/products/components/productsManageme
 import EditProduct from "../features/products/components/editProduct/EditProduct"
 import CategoriesManagement from "../features/products/components/categoriesManagement/CategoriesManagement"
 import OrdersManagement from "../features/orders/components/ordersManagement/OrdersManagement"
+import UsersManagement from "../features/users/components/usersManagement/UsersManagement"
 import PanelDashboard from "../features/dashboard/Dashboard"
 
 export const router = createBrowserRouter(
@@ -81,7 +82,7 @@ export const router = createBrowserRouter(
                         },
                         {
                             path: 'users',
-                            element: <PanelSection section="users" />
+                            element: <UsersManagement />
                         },
                         {
                             path: 'categories',
