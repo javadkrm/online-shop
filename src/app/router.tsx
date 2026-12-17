@@ -13,6 +13,9 @@ import PanelLayout, { PanelSection } from "./layout/panelLayout/PanelLayout"
 import ProtectedRoute from "../components/auth/ProtectedRoutes"
 import Register from "../pages/panel/register/Register"
 import BlogDetails from "../pages/index/blogDetails/BlogDetails"
+import AddProduct from "../features/products/components/addProduct/AddProduct"
+import ProductsManagement from "../features/products/components/productsManagement/ProductsManagement"
+import EditProduct from "../features/products/components/editProduct/EditProduct"
 
 export const router = createBrowserRouter(
     [
@@ -59,7 +62,15 @@ export const router = createBrowserRouter(
                         },
                         {
                             path: 'products',
-                            element: <PanelSection section="products" />
+                            element: <ProductsManagement />
+                        },
+                        {
+                            path: 'products/add',
+                            element: <AddProduct />
+                        },
+                        {
+                            path: 'products/:id/edit',
+                            element: <EditProduct />
                         },
                         {
                             path: 'orders',
