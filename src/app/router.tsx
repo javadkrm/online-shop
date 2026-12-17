@@ -16,6 +16,7 @@ import BlogDetails from "../pages/index/blogDetails/BlogDetails"
 import AddProduct from "../features/products/components/addProduct/AddProduct"
 import ProductsManagement from "../features/products/components/productsManagement/ProductsManagement"
 import EditProduct from "../features/products/components/editProduct/EditProduct"
+import CategoriesManagement from "../features/products/components/categoriesManagement/CategoriesManagement"
 
 export const router = createBrowserRouter(
     [
@@ -82,7 +83,7 @@ export const router = createBrowserRouter(
                         },
                         {
                             path: 'categories',
-                            element: <PanelSection section="categories" />
+                            element: <CategoriesManagement />
                         },
                         {
                             path: 'comments',
