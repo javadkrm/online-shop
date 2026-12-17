@@ -49,7 +49,7 @@ function EditProduct() {
             dispatch(addToast({
                 id: `product-edited-${Date.now()}`,
                 type: "success",
-                message: "Product updated successfully.",
+                message: "Product updated in the demo environment. Changes are not permanent.",
             }));
             navigate("/panel/products");
         } catch (submitError) {
