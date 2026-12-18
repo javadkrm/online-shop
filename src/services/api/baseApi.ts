@@ -15,6 +15,8 @@ export const baseApi = createApi({
         "BlogPosts",
         "BlogPost",
         "BlogComments",
+        "Comments",
+        "Comment",
     ],
     endpoints: () => ({}),
 });

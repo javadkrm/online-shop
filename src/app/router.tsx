@@ -19,6 +19,7 @@ import EditProduct from "../features/products/components/editProduct/EditProduct
 import CategoriesManagement from "../features/products/components/categoriesManagement/CategoriesManagement"
 import OrdersManagement from "../features/orders/components/ordersManagement/OrdersManagement"
 import UsersManagement from "../features/users/components/usersManagement/UsersManagement"
+import CommentsManagement from "../features/comments/components/commentsManagement/CommentsManagement"
 import PanelDashboard from "../features/dashboard/Dashboard"
 import Unauthorized from "../pages/panel/unauthorized/Unauthorized"
 
@@ -95,7 +96,7 @@ export const router = createBrowserRouter(
                         },
                         {
                             path: 'comments',
-                            element: <PanelSection section="comments" />
+                            element: <CommentsManagement />
                         },
                         {
                             path: 'reports',
