@@ -7,6 +7,7 @@ import "../features/products/services/productsApi"
 import "../features/blog/services/blogApi"
 import "../features/orders/services/ordersApi"
 import "../features/users/services/usersApi"
+import "../features/comments/services/commentsApi"
 import { baseApi } from "../services/api/baseApi"
 
 const store = configureStore({
