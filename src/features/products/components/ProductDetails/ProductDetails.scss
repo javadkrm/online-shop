@@ -293,11 +293,15 @@ $shadow: var(--shadow-card);
     padding-top: 20px;
 
     .quantity-cart-group {
-      display: flex;
-      gap: 16px;
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 12px;
 
       .quantity-selector {
         display: flex;
+        width: 132px;
+        height: 48px;
         align-items: center;
         background: $bg-light;
         border: 1px solid $border-color;
@@ -305,10 +309,12 @@ $shadow: var(--shadow-card);
         overflow: hidden;
 
         button {
+          width: 44px;
+          height: 100%;
+          flex: 0 0 44px;
           background: transparent;
           border: none;
-          padding: 0 16px;
-          height: 100%;
+          padding: 0;
           font-size: 1.2rem;
           color: $text-main;
           cursor: pointer;
@@ -318,15 +324,21 @@ $shadow: var(--shadow-card);
         }
 
         .quantity-number {
-          padding: 0 12px;
+          display: grid;
+          min-width: 44px;
+          height: 100%;
+          flex: 1;
+          place-items: center;
+          padding: 0;
           font-weight: 700;
-          min-width: 30px;
           text-align: center;
         }
       }
 
       .add-to-cart-btn {
-        flex: 1;
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
         background: $primary-color;
         color: var(--color-on-accent);
         border: none;
@@ -337,7 +349,8 @@ $shadow: var(--shadow-card);
         align-items: center;
         justify-content: center;
         gap: 10px;
-        padding: 14px 24px;
+        padding: 12px 18px;
+        white-space: nowrap;
         cursor: pointer;
         box-shadow: var(--shadow-accent);
         transition: all 0.2s ease-in-out;
@@ -354,6 +367,82 @@ $shadow: var(--shadow-card);
       font-size: 0.85rem;
       color: $text-muted;
       strong { color: $text-main; }
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cart-action-wrapper {
+      .quantity-cart-group {
+        grid-template-columns: 116px minmax(0, 1fr);
+        gap: 10px;
+
+        .quantity-selector {
+          width: 116px;
+          height: 44px;
+
+          button {
+            width: 36px;
+            flex-basis: 36px;
+          }
+
+          .quantity-number {
+            min-width: 44px;
+          }
+        }
+
+        .add-to-cart-btn {
+          min-height: 44px;
+          gap: 7px;
+          padding: 10px 12px;
+          font-size: 0.88rem;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 640px) {
+    .product-main-grid {
+      gap: 24px;
+      padding: 16px;
+    }
+
+    .product-info {
+      gap: 20px;
+
+      .product-info-top {
+        gap: 14px;
+      }
+
+      .product-title {
+        margin: 0;
+        font-size: 1.45rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+
+      .product-description {
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+
+      .specs-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px;
+        font-size: 0.84rem;
+
+        .spec-item {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 12px;
+
+          strong {
+            overflow-wrap: anywhere;
+            text-align: right;
+          }
+        }
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './Navbar.css';
 import CartSummary from '../../../features/cart/components/CartSummary';
 import { useAppDispatch, useAppSelector } from '../../hooks';
@@ -9,6 +9,10 @@ import ThemeToggle from '../../../components/ui/theme/ThemeToggle';
 
 function Navbar() {
     const [isCartOpen, setIsCartOpen] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const menuToggleRef = useRef<HTMLButtonElement>(null);
+    const mobileMenuCloseRef = useRef<HTMLButtonElement>(null);
+    const mobileMenuRef = useRef<HTMLDivElement>(null);
     const cartItems = useAppSelector(state => state.cart.items);
     const { isAuthenticated, user } = useAppSelector(state => state.auth);
     const dispatch = useAppDispatch();
@@ -18,13 +22,89 @@ function Navbar() {
             ? { to: "/panel", label: "Panel" }
             : { to: "/dashboard", label: "Dashboard" };
 
+    const closeMobileMenu = useCallback((restoreFocus = true) => {
+        setIsMobileMenuOpen(false);
+
+        if (restoreFocus) {
+            window.requestAnimationFrame(() => {
+                menuToggleRef.current?.focus();
+            });
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!isMobileMenuOpen) return;
+
+        const previousOverflow = document.body.style.overflow;
+        const animationFrame = window.requestAnimationFrame(() => {
+            mobileMenuCloseRef.current?.focus();
+        });
+
+        document.body.style.overflow = 'hidden';
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                closeMobileMenu();
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                const focusableElements = Array.from(
+                    mobileMenuRef.current?.querySelectorAll<HTMLElement>(
+                        'a[href], button:not([disabled])'
+                    ) ?? []
+                );
+
+                if (focusableElements.length === 0) return;
+
+                const firstElement = focusableElements[0];
+                const lastElement = focusableElements[focusableElements.length - 1];
+
+                if (event.shiftKey && document.activeElement === firstElement) {
+                    event.preventDefault();
+                    lastElement.focus();
+                } else if (
+                    !event.shiftKey &&
+                    document.activeElement === lastElement
+                ) {
+                    event.preventDefault();
+                    firstElement.focus();
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.cancelAnimationFrame(animationFrame);
+            window.removeEventListener('keydown', handleKeyDown);
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [closeMobileMenu, isMobileMenuOpen]);
+
+    useEffect(() => {
+        const closeMenuOnDesktop = () => {
+            if (window.innerWidth > 768) {
+                setIsMobileMenuOpen(false);
+            }
+        };
+
+        window.addEventListener('resize', closeMenuOnDesktop);
+
+        return () => window.removeEventListener('resize', closeMenuOnDesktop);
+    }, []);
+
     return (
         <>
             <nav className="navbar">
                 <div className="navbar-container">
                     {/* بخش سمت راست (لوگو و منوها در کنار هم) */}
                     <div className="navbar-left-group">
-                        <Link to="/" className="navbar-brand">
+                        <Link
+                            to="/"
+                            className="navbar-brand"
+                            onClick={() => closeMobileMenu(false)}
+                        >
                             <span className="brand-icon">🛍️</span>
                             <span className="navbar-brand-label">Shop Management</span>
                         </Link>
@@ -39,11 +119,17 @@ function Navbar() {
                     {/* دکمه سبد خرید در سمت چپ */}
                     <div className="navbar-actions">
                         <ThemeToggle />
-                        <CartSummary onClick={() => setIsCartOpen(true)} />
+                        <CartSummary
+                            onClick={() => {
+                                closeMobileMenu(false);
+                                setIsCartOpen(true);
+                            }}
+                        />
                         {isAuthenticated && user && (
                             <Link
                                 className="navbar-account-link navbar-profile-link"
                                 to="/profile"
+                                onClick={() => closeMobileMenu(false)}
                             >
                                 Profile
                             </Link>
@@ -51,12 +137,90 @@ function Navbar() {
                         <Link
                             className="navbar-account-link"
                             to={accountLink.to}
+                            onClick={() => closeMobileMenu(false)}
                         >
                             {accountLink.label}
                         </Link>
+                        <button
+                            ref={menuToggleRef}
+                            type="button"
+                            className="navbar-menu-toggle"
+                            aria-label={
+                                isMobileMenuOpen
+                                    ? "Close navigation menu"
+                                    : "Open navigation menu"
+                            }
+                            aria-expanded={isMobileMenuOpen}
+                            aria-controls="mobile-navigation"
+                            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                        >
+                            <span />
+                            <span />
+                            <span />
+                        </button>
                     </div>
                 </div>
             </nav>
+
+            {isMobileMenuOpen && (
+                <div
+                    className="navbar-mobile-overlay"
+                    onClick={() => closeMobileMenu()}
+                >
+                    <div
+                        ref={mobileMenuRef}
+                        id="mobile-navigation"
+                        className="navbar-mobile-menu"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="mobile-navigation-title"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="navbar-mobile-menu__header">
+                            <h2 id="mobile-navigation-title">Navigation</h2>
+                            <button
+                                ref={mobileMenuCloseRef}
+                                type="button"
+                                className="navbar-mobile-menu__close"
+                                aria-label="Close navigation menu"
+                                onClick={() => closeMobileMenu()}
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        <ul className="navbar-mobile-menu__links">
+                            <li>
+                                <Link
+                                    className="navbar-mobile-menu__link"
+                                    to="/"
+                                    onClick={() => closeMobileMenu(false)}
+                                >
+                                    Home
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    className="navbar-mobile-menu__link"
+                                    to="/products"
+                                    onClick={() => closeMobileMenu(false)}
+                                >
+                                    Products
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    className="navbar-mobile-menu__link"
+                                    to="/blog"
+                                    onClick={() => closeMobileMenu(false)}
+                                >
+                                    Blog
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            )}
 
             {/* مودال / کشویی سبد خرید */}
             {isCartOpen && (

@@ -5,7 +5,7 @@
     border-bottom: 1px solid var(--color-border);
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: 120;
     width: 100%;
 }
 
@@ -112,6 +112,138 @@
 .navbar-account-link:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
+}
+
+/* --- دکمه منوی موبایل --- */
+.navbar-menu-toggle {
+    display: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    padding: 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.1s ease;
+}
+
+.navbar-menu-toggle:hover {
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+}
+
+.navbar-menu-toggle:active {
+    transform: scale(0.96);
+}
+
+.navbar-menu-toggle:focus-visible,
+.navbar-mobile-menu__close:focus-visible,
+.navbar-mobile-menu__link:focus-visible {
+    outline: 3px solid var(--color-accent-ring);
+    outline-offset: 2px;
+}
+
+.navbar-menu-toggle span {
+    display: block;
+    width: 1.25rem;
+    height: 2px;
+    border-radius: 999px;
+    background-color: currentColor;
+}
+
+/* --- منوی کشویی موبایل --- */
+.navbar-mobile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: flex;
+    justify-content: flex-end;
+    background-color: var(--color-overlay);
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s ease;
+}
+
+.navbar-mobile-menu {
+    width: min(88vw, 22rem);
+    height: 100%;
+    padding: clamp(6.25rem, 12vh, 7.5rem) 1.25rem 1.25rem;
+    border-left: 1px solid var(--color-border);
+    background-color: var(--color-surface-raised);
+    box-shadow: var(--shadow-floating);
+    animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.navbar-mobile-menu__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.navbar-mobile-menu__header h2 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.navbar-mobile-menu__close {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-primary);
+    font-size: 1.55rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.navbar-mobile-menu__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.navbar-mobile-menu__link {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.1s ease;
+}
+
+.navbar-mobile-menu__link:hover {
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    transform: translateX(-2px);
 }
 
 /* --- استایل دکمه / خلاصه سبد خرید در نوبار --- */
@@ -417,6 +549,10 @@
     .navbar-nav-links {
         display: none;
     }
+
+    .navbar-menu-toggle {
+        display: flex;
+    }
 }
 
 @media (max-width: 640px) {
@@ -433,6 +569,11 @@
         margin-inline-start: 0;
     }
 
+    .navbar-menu-toggle {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
     .theme-toggle {
         width: 2.5rem;
         justify-content: center;
@@ -445,5 +586,12 @@
 
     .navbar-account-link {
         padding: 0.5rem 0.7rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar-mobile-overlay,
+    .navbar-mobile-menu {
+        animation: none;
     }
 }
