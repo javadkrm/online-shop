@@ -1,6 +1,6 @@
 .product-form-page {
     min-height: 15rem;
-    padding: clamp(1.25rem, 3vw, 2.25rem);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
     border: 1px solid var(--color-border);
     border-radius: 1.25rem;
     background:
@@ -9,7 +9,9 @@
     box-shadow: var(--shadow-card);
 
     &__header {
-        margin-bottom: 1.75rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--color-border);
 
         p {
             margin: 0 0 0.45rem;
@@ -23,7 +25,8 @@
         h1 {
             margin: 0;
             color: var(--color-text-primary);
-            font-size: clamp(1.65rem, 3vw, 2.15rem);
+            font-size: clamp(1.65rem, 3vw, 2.25rem);
+            font-weight: 750;
             line-height: 1.15;
         }
 
@@ -31,7 +34,8 @@
             display: block;
             margin-top: 0.5rem;
             color: var(--color-text-muted);
-            font-size: 0.88rem;
+            font-size: 0.92rem;
+            line-height: 1.5;
         }
     }
 
@@ -113,9 +117,14 @@
 
 .product-form {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-    max-width: 52rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+        "title price category"
+        "description description description"
+        "submit submit submit";
+    column-gap: clamp(1rem, 2vw, 1.5rem);
+    row-gap: 1.5rem;
+    width: 100%;
 
     &__field {
         display: flex;
@@ -123,7 +132,19 @@
         gap: 0.45rem;
 
         &--full {
-            grid-column: 1 / -1;
+            grid-area: description;
+        }
+
+        &:nth-of-type(1) {
+            grid-area: title;
+        }
+
+        &:nth-of-type(3) {
+            grid-area: price;
+        }
+
+        &:nth-of-type(4) {
+            grid-area: category;
         }
     }
 
@@ -135,8 +156,8 @@
 
     &__control {
         width: 100%;
-        min-height: 3rem;
-        padding: 0.72rem 0.9rem;
+        min-height: 3.125rem;
+        padding: 0.78rem 1rem;
         border: 1px solid var(--color-border-strong);
         border-radius: 0.75rem;
         background: var(--color-surface-raised);
@@ -162,7 +183,7 @@
         }
 
         &--textarea {
-            min-height: 8.5rem;
+            min-height: 9.5rem;
             resize: vertical;
         }
     }
@@ -174,10 +195,10 @@
     }
 
     &__submit {
-        grid-column: 1 / -1;
+        grid-area: submit;
         justify-self: start;
-        min-height: 3rem;
-        padding: 0.72rem 1.35rem;
+        min-height: 3.125rem;
+        padding: 0.78rem 1.5rem;
         border: 1px solid var(--color-accent);
         border-radius: 0.75rem;
         background: var(--color-accent);
@@ -206,14 +227,24 @@
         }
     }
 
+    @media (max-width: 900px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+            "title price"
+            "category category"
+            "description description"
+            "submit submit";
+    }
+
     @media (max-width: 640px) {
         grid-template-columns: 1fr;
-
-        &__field,
-        &__field--full,
-        &__submit {
-            grid-column: 1;
-        }
+        grid-template-areas:
+            "title"
+            "price"
+            "category"
+            "description"
+            "submit";
+        row-gap: 1.25rem;
 
         &__submit {
             width: 100%;
